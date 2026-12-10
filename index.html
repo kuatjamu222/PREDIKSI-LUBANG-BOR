@@ -4,7 +4,9 @@
 <title>Prediksi Seam Bore Hole</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -14,27 +16,34 @@
 <section><h2>Keterangan</h2><div class="grid">
 <div><label>Nama Perusahaan</label><input id="perusahaan"></div>
 <div><label>Lokasi</label><input id="lokasi"></div>
-<div><label>Koordinat X (Easting)</label><input id="x" type="number" step="any"></div>
-<div><label>Koordinat Y (Northing)</label><input id="y" type="number" step="any"></div>
-<div><label>Koordinat Z / Elevasi Collar Acuan (mdpl)</label><input id="z" type="number" step="any"></div>
-<div><label>Elevasi Collar Lubang Prediksi (mdpl)</label><input id="z2" type="number" step="any"></div>
+<div><label>Sistem Koordinat</label><select id="sistem"><option value="utm">UTM (WGS 84)</option><option value="geo">Geografis (Bujur/Lintang)</option></select></div>
+<div><label>Zona UTM / Hemisfer</label><div style="display:flex;gap:6px"><input id="zona" type="number" min="1" max="60"><select id="hemi"><option value="S">S</option><option value="N">N</option></select></div></div>
+<div><label>Koordinat X (Easting / Bujur)</label><input id="x" type="number" step="any"></div>
+<div><label>Koordinat Y (Northing / Lintang)</label><input id="y" type="number" step="any"></div>
+<div><label>Koordinat Z – Elevasi Collar DH Acuan (mdpl)</label><input id="z" type="number" step="any"></div>
+<div><label>Elevasi Collar DH Prediksi (mdpl)</label><input id="z2" type="number" step="any"></div>
+<div><label>Arah Dip Batuan / Dip Direction (° azimuth)</label><input id="arahDip" type="number" step="any"></div>
+<div><label>Azimuth DH Acuan → DH Prediksi (°)</label><input id="azDH2" type="number" step="any"></div>
 <div><label>Hari, Tanggal, Tahun</label><input id="tanggal" type="date"><small id="hari"></small></div>
-</div></section>
+</div><p class="info" id="infoKoord"></p></section>
+<section><h2>Peta Lokasi Bore Hole</h2>
+<div class="peta-bar"><button data-peta="osm">OpenStreetMap</button><button data-peta="sat">Citra Satelit</button><button data-peta="topo">Topografi</button></div>
+<div id="map"></div></section>
 <section><h2>Tabel Prediksi</h2><div class="wrap"><table><thead>
-<tr><th rowspan="2">No</th><th colspan="8">Lubang Acuan</th><th rowspan="2">Jarak Horizontal (m)</th><th rowspan="2">Posisi Lubang Prediksi</th><th colspan="7">Lubang Prediksi</th><th rowspan="2"></th></tr>
-<tr><th>ID Hole</th><th>Dip Lapisan (°)</th><th>Kemiringan Bor (°)</th><th>Arah Bor</th><th>Dari (m)</th><th>Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th>
-<th>ID Hole</th><th>Kemiringan Bor (°)</th><th>Arah Bor</th><th class="q">Dari (m)</th><th class="q">Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th></tr>
+<tr><th rowspan="2">No</th><th colspan="8">Lubang Acuan</th><th rowspan="2">Jarak Horizontal (m)</th><th colspan="8">Lubang Prediksi</th><th rowspan="2"></th></tr>
+<tr><th>ID Hole</th><th>Kemiringan Bor (°)</th><th>Arah Bor (° az)</th><th>Dip Batuan (°)</th><th>Dari (m)</th><th>Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th>
+<th>ID Hole</th><th>Kemiringan Bor (°)</th><th>Arah Bor (° az)</th><th>Dip Batuan (°)</th><th class="q">Dari (m)</th><th class="q">Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th></tr>
 </thead><tbody id="tbody"></tbody></table></div>
 <div class="bar"><button id="tambah">+ Tambah Seam</button><button id="xlsx">Ekspor Excel</button><button id="pdf">Ekspor PDF</button><button class="ghost" id="json">Simpan JSON</button><label class="ghost" style="cursor:pointer"><input type="file" id="bukaJson" accept=".json" hidden><u>Buka JSON</u></label></div></section>
-<section><h2>Penampang Prediksi Seam</h2><svg id="penampang" viewBox="0 0 900 360"></svg></section>
+<section><h2>Penampang DH Acuan → DH Prediksi</h2><svg id="penampang" viewBox="0 0 900 380"></svg></section>
 <section class="rumusbox"><h2>Rumus kolom (?) — sel abu terkunci</h2>
-<p>δ = dip lapisan, β = kemiringan lubang bor dari bidang horizontal (90° = vertikal), d = arah bor (+1 searah dip, −1 melawan dip), A = posisi lubang prediksi (+1 down-dip, −1 up-dip). Dari/Ke diukur sepanjang lubang bor.</p>
+<p>β = kemiringan bor dari horizontal (90° = vertikal), α = arah bor (azimuth), δ = dip batuan, φ = arah dip, θ = azimuth DH acuan → DH prediksi. Dari/Ke diukur sepanjang lubang.</p>
+<p><b>Faktor sudut</b> k = | sin δ · cos β · cos(α − φ) − cos δ · sin β |</p>
 <p><b>Tebal Semu</b> = Ke − Dari</p>
-<p><b>Tebal Sebenarnya</b> = Tebal Semu × sin(β − d·δ)</p>
-<p><b>Dari (prediksi)</b> = [ (Z₂ − Z₁) + Dari₁·sin β₁ + (A·Jarak − d₁·Dari₁·cos β₁)·tan δ ] ÷ [ sin β₂ − d₂·cos β₂·tan δ ]</p>
-<p><b>Tebal Semu (prediksi)</b> = Tebal Sebenarnya ÷ sin(β₂ − d₂·δ)</p>
-<p><b>Ke (prediksi)</b> = Dari prediksi + Tebal Semu prediksi</p>
-<p>Untuk lubang vertikal (β = 90°) rumus kembali ke bentuk sederhana: Tebal Sebenarnya = Tebal Semu × cos δ dan Dari₂ = Dari₁ + A·Jarak·tan δ + (Z₂ − Z₁).</p>
+<p><b>Tebal Sebenarnya</b> = Tebal Semu × k₁</p>
+<p><b>Dari (prediksi)</b> = [ sin δ̄·(Dari₁·cos β₁·cos(α₁−φ) − Jarak·cos(θ−φ)) − cos δ̄·((Z₂−Z₁) + Dari₁·sin β₁) ] ÷ [ sin δ̄·cos β₂·cos(α₂−φ) − cos δ̄·sin β₂ ], dengan δ̄ = rata-rata dip kedua lubang</p>
+<p><b>Tebal Semu (prediksi)</b> = Tebal Sebenarnya ÷ k₂ &nbsp; · &nbsp; <b>Ke (prediksi)</b> = Dari prediksi + Tebal Semu prediksi &nbsp; · &nbsp; <b>Tebal Sebenarnya (prediksi)</b> = Tebal Sebenarnya acuan</p>
+<p>Contoh bahan: lubang vertikal, dip 45°, 5–8 m, jarak 100 m searah dip → DH2 105–108 m, tebal sebenarnya 2,12 m.</p>
 </section>
 </main>
 <dialog id="dlg"><h2>Pengaturan</h2>

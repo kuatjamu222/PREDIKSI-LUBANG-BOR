@@ -26,3 +26,7 @@ th.q{background:var(--acc)}
 .rumusbox p{margin:4px 0;font-size:.9rem}
 dialog{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:420px}
 @media print{header button,.bar,dialog{display:none}}
+#map{height:400px;border-radius:4px;border:1px solid var(--line)}
+.peta-bar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.peta-bar button.aktif{background:var(--coal)}
+.info{font-size:.85rem;color:var(--muted);margin-top:8px}
