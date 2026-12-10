@@ -21,19 +21,20 @@
 <div><label>Hari, Tanggal, Tahun</label><input id="tanggal" type="date"><small id="hari"></small></div>
 </div></section>
 <section><h2>Tabel Prediksi</h2><div class="wrap"><table><thead>
-<tr><th rowspan="2">No</th><th colspan="6">Lubang Acuan</th><th rowspan="2">Jarak (m)</th><th rowspan="2">Arah</th><th colspan="6">Lubang Prediksi</th><th rowspan="2"></th></tr>
-<tr><th>ID Hole</th><th>Derajat (°)</th><th>Dari (m)</th><th>Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th>
-<th>ID Hole</th><th>Derajat (°)</th><th class="q">Dari (m)</th><th class="q">Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th></tr>
+<tr><th rowspan="2">No</th><th colspan="8">Lubang Acuan</th><th rowspan="2">Jarak Horizontal (m)</th><th rowspan="2">Posisi Lubang Prediksi</th><th colspan="7">Lubang Prediksi</th><th rowspan="2"></th></tr>
+<tr><th>ID Hole</th><th>Dip Lapisan (°)</th><th>Kemiringan Bor (°)</th><th>Arah Bor</th><th>Dari (m)</th><th>Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th>
+<th>ID Hole</th><th>Kemiringan Bor (°)</th><th>Arah Bor</th><th class="q">Dari (m)</th><th class="q">Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th></tr>
 </thead><tbody id="tbody"></tbody></table></div>
 <div class="bar"><button id="tambah">+ Tambah Seam</button><button id="xlsx">Ekspor Excel</button><button id="pdf">Ekspor PDF</button><button class="ghost" id="json">Simpan JSON</button><label class="ghost" style="cursor:pointer"><input type="file" id="bukaJson" accept=".json" hidden><u>Buka JSON</u></label></div></section>
 <section><h2>Penampang Prediksi Seam</h2><svg id="penampang" viewBox="0 0 900 360"></svg></section>
 <section class="rumusbox"><h2>Rumus kolom (?) — sel abu terkunci</h2>
+<p>δ = dip lapisan, β = kemiringan lubang bor dari bidang horizontal (90° = vertikal), d = arah bor (+1 searah dip, −1 melawan dip), A = posisi lubang prediksi (+1 down-dip, −1 up-dip). Dari/Ke diukur sepanjang lubang bor.</p>
 <p><b>Tebal Semu</b> = Ke − Dari</p>
-<p><b>Tebal Sebenarnya</b> = Tebal Semu × cos(Derajat)</p>
-<p><b>Dari (prediksi)</b> = Dari acuan + Arah × Jarak × tan(Derajat acuan) + (Z collar prediksi − Z collar acuan)</p>
+<p><b>Tebal Sebenarnya</b> = Tebal Semu × sin(β − d·δ)</p>
+<p><b>Dari (prediksi)</b> = [ (Z₂ − Z₁) + Dari₁·sin β₁ + (A·Jarak − d₁·Dari₁·cos β₁)·tan δ ] ÷ [ sin β₂ − d₂·cos β₂·tan δ ]</p>
+<p><b>Tebal Semu (prediksi)</b> = Tebal Sebenarnya ÷ sin(β₂ − d₂·δ)</p>
 <p><b>Ke (prediksi)</b> = Dari prediksi + Tebal Semu prediksi</p>
-<p><b>Tebal Semu (prediksi)</b> = Tebal Semu acuan (lapisan dianggap menerus)</p>
-<p>Arah: +1 = searah kemiringan (down-dip, makin dalam), −1 = berlawanan (up-dip). Lubang bor dianggap vertikal.</p>
+<p>Untuk lubang vertikal (β = 90°) rumus kembali ke bentuk sederhana: Tebal Sebenarnya = Tebal Semu × cos δ dan Dari₂ = Dari₁ + A·Jarak·tan δ + (Z₂ − Z₁).</p>
 </section>
 </main>
 <dialog id="dlg"><h2>Pengaturan</h2>

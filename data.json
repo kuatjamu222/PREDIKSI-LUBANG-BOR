@@ -1,6 +1,6 @@
 {
   "keterangan": {"perusahaan":"PT Contoh Batubara","lokasi":"IUP Blok A, Kalimantan Selatan","x":312450.25,"y":9634210.80,"z":85.40,"z2":85.40,"tanggal":"2026-12-10"},
   "baris": [
-    {"dh1":"DH 1","deg1":45,"dari":5,"ke":8,"jarak":100,"arah":1,"dh2":"DH2","deg2":45}
+    {"dh1":"DH 1","dip":45,"inc1":90,"bor1":1,"dari":5,"ke":8,"jarak":100,"arah":1,"dh2":"DH2","inc2":90,"bor2":1}
   ]
 }
