@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prediksi Seam Bore Hole</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head><body>
+<header><h1>Prediksi Seam Bore Hole</h1><button class="ghost" id="btnAtur">⚙ Pengaturan</button></header>
+<main>
+<section><h2>Keterangan</h2><div class="grid">
+<div><label>Nama Perusahaan</label><input id="perusahaan"></div>
+<div><label>Lokasi</label><input id="lokasi"></div>
+<div><label>Koordinat X (Easting)</label><input id="x" type="number" step="any"></div>
+<div><label>Koordinat Y (Northing)</label><input id="y" type="number" step="any"></div>
+<div><label>Koordinat Z / Elevasi Collar Acuan (mdpl)</label><input id="z" type="number" step="any"></div>
+<div><label>Elevasi Collar Lubang Prediksi (mdpl)</label><input id="z2" type="number" step="any"></div>
+<div><label>Hari, Tanggal, Tahun</label><input id="tanggal" type="date"><small id="hari"></small></div>
+</div></section>
+<section><h2>Tabel Prediksi</h2><div class="wrap"><table><thead>
+<tr><th rowspan="2">No</th><th colspan="6">Lubang Acuan</th><th rowspan="2">Jarak (m)</th><th rowspan="2">Arah</th><th colspan="6">Lubang Prediksi</th><th rowspan="2"></th></tr>
+<tr><th>ID Hole</th><th>Derajat (°)</th><th>Dari (m)</th><th>Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th>
+<th>ID Hole</th><th>Derajat (°)</th><th class="q">Dari (m)</th><th class="q">Ke (m)</th><th class="q">Tebal Semu</th><th class="q">Tebal Sebenarnya</th></tr>
+</thead><tbody id="tbody"></tbody></table></div>
+<div class="bar"><button id="tambah">+ Tambah Seam</button><button id="xlsx">Ekspor Excel</button><button id="pdf">Ekspor PDF</button><button class="ghost" id="json">Simpan JSON</button><label class="ghost" style="cursor:pointer"><input type="file" id="bukaJson" accept=".json" hidden><u>Buka JSON</u></label></div></section>
+<section><h2>Penampang Prediksi Seam</h2><svg id="penampang" viewBox="0 0 900 360"></svg></section>
+<section class="rumusbox"><h2>Rumus kolom (?) — sel abu terkunci</h2>
+<p><b>Tebal Semu</b> = Ke − Dari</p>
+<p><b>Tebal Sebenarnya</b> = Tebal Semu × cos(Derajat)</p>
+<p><b>Dari (prediksi)</b> = Dari acuan + Arah × Jarak × tan(Derajat acuan) + (Z collar prediksi − Z collar acuan)</p>
+<p><b>Ke (prediksi)</b> = Dari prediksi + Tebal Semu prediksi</p>
+<p><b>Tebal Semu (prediksi)</b> = Tebal Semu acuan (lapisan dianggap menerus)</p>
+<p>Arah: +1 = searah kemiringan (down-dip, makin dalam), −1 = berlawanan (up-dip). Lubang bor dianggap vertikal.</p>
+</section>
+</main>
+<dialog id="dlg"><h2>Pengaturan</h2>
+<label>Tema</label><select id="tema"><option value="">Batubara (terang)</option><option value="laut">Laut</option><option value="malam">Malam</option></select>
+<label style="margin-top:10px">Unggah Latar Belakang</label><input type="file" id="latar" accept="image/*">
+<div class="bar"><button class="ghost" id="hapusLatar">Hapus Latar</button><button id="tutup">Tutup</button></div></dialog>
+<script src="app.js"></script>
+</body></html>
